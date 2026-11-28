@@ -1,5 +1,8 @@
 package com.example.cc.domain.valueobject;
 
+import com.example.cc.domain.exception.InvalidFactorException;
+import com.example.cc.domain.exception.InvalidMoneyException;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
@@ -9,8 +12,8 @@ import java.util.Objects;
  * always normalized to SCALE decimals (half-even), so equal factors are always {@link #equals equal}
  * regardless of the scale they were created with.
  *
- * @throws IllegalArgumentException on construction if the value is zero or negative
- *                                  (after being rounded to SCALE decimals)
+ * @throws InvalidFactorException on construction if the value is null, zero or negative
+ *                                (after being rounded to SCALE decimals)
  */
 public class Factor {
 
@@ -22,10 +25,12 @@ public class Factor {
     public static final Factor ONE = new Factor(BigDecimal.ONE);
 
     public Factor(BigDecimal value) {
-        Objects.requireNonNull(value, "Factor must not be null");
+        if (value == null) {
+            throw new InvalidFactorException("Factor must not be null");
+        }
         BigDecimal normalized = value.setScale(SCALE, ROUNDING_MODE);
         if (normalized.signum() <= 0) {
-            throw new IllegalArgumentException(
+            throw new InvalidFactorException(
                     "Factor must be greater than zero, but was " + value.toPlainString());
         }
         this.value = normalized;
@@ -39,8 +44,8 @@ public class Factor {
      * Multiplies the given amount by the given factor.
      */
     public static Money multiply(Money money, Factor factor) {
-        Objects.requireNonNull(money, "Money to multiply must not be null");
-        Objects.requireNonNull(factor, "Factor to multiply by must not be null");
+        requireMoney(money, "Money to multiply must not be null");
+        requireFactor(factor, "Factor to multiply by must not be null");
         return money.multiply(factor.value);
     }
 
@@ -48,28 +53,40 @@ public class Factor {
      * Divides the given amount by the given factor.
      */
     public static Money divide(Money money, Factor factor) {
-        Objects.requireNonNull(money, "Money to divide must not be null");
-        Objects.requireNonNull(factor, "Factor to divide by must not be null");
+        requireMoney(money, "Money to divide must not be null");
+        requireFactor(factor, "Factor to divide by must not be null");
         return money.divide(factor.value);
     }
 
     public boolean isGreaterThan(Factor factor) {
-        Objects.requireNonNull(factor, "Factor to compare with must not be null");
+        requireFactor(factor, "Factor to compare with must not be null");
         return this.value.compareTo(factor.value) > 0;
     }
 
     public Factor multiply(Factor factor) {
-        Objects.requireNonNull(factor, "Factor to multiply by must not be null");
+        requireFactor(factor, "Factor to multiply by must not be null");
         return new Factor(this.value.multiply(factor.value));
     }
 
     public Factor divide(Factor factor) {
-        Objects.requireNonNull(factor, "Factor to divide by must not be null");
+        requireFactor(factor, "Factor to divide by must not be null");
         return new Factor(this.value.divide(factor.value, SCALE, ROUNDING_MODE));
     }
 
     public BigDecimal getValue() {
         return value;
+    }
+
+    private static void requireFactor(Factor factor, String message) {
+        if (factor == null) {
+            throw new InvalidFactorException(message);
+        }
+    }
+
+    private static void requireMoney(Money money, String message) {
+        if (money == null) {
+            throw new InvalidMoneyException(message);
+        }
     }
 
     @Override

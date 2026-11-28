@@ -1,5 +1,6 @@
 package com.example.cc.domain.valueobject;
 
+import com.example.cc.domain.exception.InvalidMoneyException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,7 +23,7 @@ class MoneyTest {
         @Test
         void rejectsNullAmount() {
             assertThatThrownBy(() -> Money.of(null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidMoneyException.class)
                     .hasMessage("Money amount must not be null");
         }
 
@@ -79,7 +80,7 @@ class MoneyTest {
         @Test
         void isGreaterThanRejectsNull() {
             assertThatThrownBy(() -> money("1").isGreaterThan(null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidMoneyException.class)
                     .hasMessage("Money to compare with must not be null");
         }
     }
@@ -95,7 +96,7 @@ class MoneyTest {
         @Test
         void addRejectsNull() {
             assertThatThrownBy(() -> money("1").add(null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidMoneyException.class)
                     .hasMessage("Money to add must not be null");
         }
 
@@ -112,7 +113,7 @@ class MoneyTest {
         @Test
         void subtractRejectsNull() {
             assertThatThrownBy(() -> money("1").subtract(null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidMoneyException.class)
                     .hasMessage("Money to subtract must not be null");
         }
 
@@ -132,7 +133,7 @@ class MoneyTest {
         @Test
         void multiplyRejectsNull() {
             assertThatThrownBy(() -> money("1").multiply(null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidMoneyException.class)
                     .hasMessage("Multiplier must not be null");
         }
 
@@ -152,14 +153,14 @@ class MoneyTest {
         @Test
         void divideRejectsZero() {
             assertThatThrownBy(() -> money("1").divide(BigDecimal.ZERO))
-                    .isInstanceOf(IllegalArgumentException.class)
+                    .isInstanceOf(InvalidMoneyException.class)
                     .hasMessage("Cannot divide money by zero");
         }
 
         @Test
         void divideRejectsNull() {
             assertThatThrownBy(() -> money("1").divide(null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidMoneyException.class)
                     .hasMessage("Divisor must not be null");
         }
 

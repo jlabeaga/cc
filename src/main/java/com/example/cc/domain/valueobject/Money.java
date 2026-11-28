@@ -1,5 +1,7 @@
 package com.example.cc.domain.valueobject;
 
+import com.example.cc.domain.exception.InvalidMoneyException;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
@@ -8,6 +10,8 @@ import java.util.Objects;
  * An immutable amount of money. The amount is never null and is always
  * normalized to two decimals (half-even), so equal amounts are always {@link #equals equal}
  * regardless of the scale they were created with.
+ *
+ * @throws InvalidMoneyException on construction if the amount is null
  */
 public class Money {
     private static final int SCALE = 2;
@@ -18,7 +22,9 @@ public class Money {
     public static final Money ZERO = new Money(BigDecimal.ZERO);
 
     public Money(BigDecimal amount) {
-        Objects.requireNonNull(amount, "Money amount must not be null");
+        if (amount == null) {
+            throw new InvalidMoneyException("Money amount must not be null");
+        }
         this.amount = amount.setScale(SCALE, ROUNDING_MODE);
     }
 
@@ -31,17 +37,17 @@ public class Money {
     }
 
     public boolean isGreaterThan(Money money) {
-        Objects.requireNonNull(money, "Money to compare with must not be null");
+        requireMoney(money, "Money to compare with must not be null");
         return this.amount.compareTo(money.amount) > 0;
     }
 
     public Money add(Money money) {
-        Objects.requireNonNull(money, "Money to add must not be null");
+        requireMoney(money, "Money to add must not be null");
         return new Money(this.amount.add(money.amount));
     }
 
     public Money subtract(Money money) {
-        Objects.requireNonNull(money, "Money to subtract must not be null");
+        requireMoney(money, "Money to subtract must not be null");
         return new Money(this.amount.subtract(money.amount));
     }
 
@@ -49,25 +55,35 @@ public class Money {
      * Multiplies this amount by the given multiplier, rounding the result to this class' scale.
      */
     public Money multiply(BigDecimal multiplier) {
-        Objects.requireNonNull(multiplier, "Multiplier must not be null");
+        if (multiplier == null) {
+            throw new InvalidMoneyException("Multiplier must not be null");
+        }
         return new Money(this.amount.multiply(multiplier));
     }
 
     /**
      * Divides this amount by the given divisor, rounding the result to this class' scale.
      *
-     * @throws IllegalArgumentException if the divisor is zero
+     * @throws InvalidMoneyException if the divisor is null or zero
      */
     public Money divide(BigDecimal divisor) {
-        Objects.requireNonNull(divisor, "Divisor must not be null");
+        if (divisor == null) {
+            throw new InvalidMoneyException("Divisor must not be null");
+        }
         if (divisor.signum() == 0) {
-            throw new IllegalArgumentException("Cannot divide money by zero");
+            throw new InvalidMoneyException("Cannot divide money by zero");
         }
         return new Money(this.amount.divide(divisor, SCALE, ROUNDING_MODE));
     }
 
     public BigDecimal getAmount() {
         return amount;
+    }
+
+    private static void requireMoney(Money money, String message) {
+        if (money == null) {
+            throw new InvalidMoneyException(message);
+        }
     }
 
     @Override

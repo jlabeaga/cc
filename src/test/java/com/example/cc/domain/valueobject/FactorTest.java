@@ -1,5 +1,7 @@
 package com.example.cc.domain.valueobject;
 
+import com.example.cc.domain.exception.InvalidFactorException;
+import com.example.cc.domain.exception.InvalidMoneyException;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -27,7 +29,7 @@ class FactorTest {
         @Test
         void rejectsNullValue() {
             assertThatThrownBy(() -> Factor.of(null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidFactorException.class)
                     .hasMessage("Factor must not be null");
         }
 
@@ -35,7 +37,7 @@ class FactorTest {
         @ValueSource(strings = {"0", "0.0", "-1", "-0.0000000001"})
         void rejectsZeroAndNegativeValues(String value) {
             assertThatThrownBy(() -> factor(value))
-                    .isInstanceOf(IllegalArgumentException.class)
+                    .isInstanceOf(InvalidFactorException.class)
                     .hasMessageStartingWith("Factor must be greater than zero, but was ");
         }
 
@@ -43,9 +45,9 @@ class FactorTest {
         void rejectsValueThatRoundsToZero() {
             // 0.00000000005 is a tie at scale 10; half-even rounds it to 0
             assertThatThrownBy(() -> factor("0.00000000005"))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(InvalidFactorException.class);
             assertThatThrownBy(() -> factor("0.00000000001"))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(InvalidFactorException.class);
         }
 
         @Test
@@ -90,7 +92,7 @@ class FactorTest {
         @Test
         void isGreaterThanRejectsNull() {
             assertThatThrownBy(() -> factor("1").isGreaterThan(null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidFactorException.class)
                     .hasMessage("Factor to compare with must not be null");
         }
     }
@@ -131,27 +133,27 @@ class FactorTest {
         @Test
         void divideFailsIfResultRoundsToZero() {
             assertThatThrownBy(() -> factor("0.0000000001").divide(factor("10")))
-                    .isInstanceOf(IllegalArgumentException.class)
+                    .isInstanceOf(InvalidFactorException.class)
                     .hasMessageStartingWith("Factor must be greater than zero");
         }
 
         @Test
         void multiplyFailsIfResultRoundsToZero() {
             assertThatThrownBy(() -> factor("0.0000000001").multiply(factor("0.1")))
-                    .isInstanceOf(IllegalArgumentException.class);
+                    .isInstanceOf(InvalidFactorException.class);
         }
 
         @Test
         void multiplyRejectsNull() {
             assertThatThrownBy(() -> factor("1").multiply(null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidFactorException.class)
                     .hasMessage("Factor to multiply by must not be null");
         }
 
         @Test
         void divideRejectsNull() {
             assertThatThrownBy(() -> factor("1").divide(null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidFactorException.class)
                     .hasMessage("Factor to divide by must not be null");
         }
 
@@ -206,20 +208,20 @@ class FactorTest {
         @Test
         void multiplyAndDivideRejectNullMoney() {
             assertThatThrownBy(() -> Factor.multiply(null, Factor.ONE))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidMoneyException.class)
                     .hasMessage("Money to multiply must not be null");
             assertThatThrownBy(() -> Factor.divide(null, Factor.ONE))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidMoneyException.class)
                     .hasMessage("Money to divide must not be null");
         }
 
         @Test
         void multiplyAndDivideRejectNullFactor() {
             assertThatThrownBy(() -> Factor.multiply(Money.ZERO, null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidFactorException.class)
                     .hasMessage("Factor to multiply by must not be null");
             assertThatThrownBy(() -> Factor.divide(Money.ZERO, null))
-                    .isInstanceOf(NullPointerException.class)
+                    .isInstanceOf(InvalidFactorException.class)
                     .hasMessage("Factor to divide by must not be null");
         }
     }
