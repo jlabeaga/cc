@@ -2,7 +2,19 @@
 
 This project is a microservice to convert money amounts between different currencies.
 It will receive a From currency a To currency and a list of amounts to be converted.
-The result will be a map of pairs (from, to) containing the converted (to) values for each sourece (from).
+The result will be a map of pairs (from, to) containing the converted (to) values for
+each source (from).
+
+The conversion factors (rates) will be saved in a conversion_rates table:
+| from | to | rate | rate_date |
+There are about 180 different currencies in the world nowadays. A table containing all the conversion
+rates for all the possible combinations would have 180 * 180 = 32.400 records per rate_date.
+We can keep the cross rates for the 12 most used currencies:
+USD, EUR, GBP, CHF, JPY, HKD, CAD, CNY, AUD, BRL, RUB, MXN. 
+(12 * 12 = 144 records) plus a conversion rate between each remaining currency and the USD.
+Each time we want to convert between a different curreny, i.e. from ARS to EGP we can do:
+from ARS to USD, then from USD to EGP.
+Such table contains only 144 + 180 - 12 = 312 records.
 
 # Architecture
 
