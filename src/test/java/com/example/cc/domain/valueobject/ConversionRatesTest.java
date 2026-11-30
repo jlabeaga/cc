@@ -83,7 +83,7 @@ class ConversionRatesTest {
         void inverseIsRoundedToRateScale() {
             ConversionRates rates = rates(Map.of(pair(EUR, USD), rate("3")));
 
-            assertThat(rates.rateFor(USD, EUR)).isEqualTo(rate("0.3333333333"));
+            assertThat(rates.rateFor(USD, EUR)).isEqualTo(rate("0.333333333333"));
         }
 
         @Test

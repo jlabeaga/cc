@@ -149,7 +149,7 @@ class CurrencyConverterTest {
         CCOutput output = converter.convert(
                 new CCInput(USD, EUR, List.of(money("10.00"), money("20.00"))), threeToOne);
 
-        // 1/3 = 0.3333333333
+        // 1/3 = 0.333333333333
         assertThat(output.amounts()).containsExactly(
                 Map.entry(money("10.00"), money("3.33")),
                 Map.entry(money("20.00"), money("6.67")));

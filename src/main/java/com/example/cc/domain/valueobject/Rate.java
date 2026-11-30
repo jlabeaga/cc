@@ -17,7 +17,7 @@ import java.util.Objects;
  */
 public class Rate {
 
-    private static final int SCALE = 10;
+    private static final int SCALE = 12;
     private static final RoundingMode ROUNDING_MODE = RoundingMode.HALF_EVEN;
 
     private final BigDecimal value;

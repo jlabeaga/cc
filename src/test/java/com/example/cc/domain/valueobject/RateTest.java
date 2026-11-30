@@ -34,7 +34,7 @@ class RateTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"0", "0.0", "-1", "-0.0000000001"})
+        @ValueSource(strings = {"0", "0.0", "-1", "-0.000000000001"})
         void rejectsZeroAndNegativeValues(String value) {
             assertThatThrownBy(() -> rate(value))
                     .isInstanceOf(InvalidRateException.class)
@@ -43,29 +43,29 @@ class RateTest {
 
         @Test
         void rejectsValueThatRoundsToZero() {
-            // 0.00000000005 is a tie at scale 10; half-even rounds it to 0
-            assertThatThrownBy(() -> rate("0.00000000005"))
+            // 0.0000000000005 is a tie at scale 12; half-even rounds it to 0
+            assertThatThrownBy(() -> rate("0.0000000000005"))
                     .isInstanceOf(InvalidRateException.class);
-            assertThatThrownBy(() -> rate("0.00000000001"))
+            assertThatThrownBy(() -> rate("0.00000000000001"))
                     .isInstanceOf(InvalidRateException.class);
         }
 
         @Test
         void acceptsSmallestRepresentableValue() {
-            assertThat(rate("0.0000000001").getValue()).isEqualTo(new BigDecimal("0.0000000001"));
+            assertThat(rate("0.000000000001").getValue()).isEqualTo(new BigDecimal("0.000000000001"));
         }
 
         @ParameterizedTest
         @CsvSource({
-                "2,                 2.0000000000",
-                "1.5,               1.5000000000",
-                "0.12345678901,     0.1234567890",
-                "0.00000000015,     0.0000000002",   // tie -> even (2)
-                "0.00000000025,     0.0000000002"    // tie -> even (2)
+                "2,                 2.000000000000",
+                "1.5,               1.500000000000",
+                "0.1234567890123,   0.123456789012",
+                "0.0000000000015,   0.000000000002",   // tie -> even (2)
+                "0.0000000000025,   0.000000000002"    // tie -> even (2)
         })
-        void normalizesToTenDecimalsHalfEven(String input, String expected) {
+        void normalizesToTwelveDecimalsHalfEven(String input, String expected) {
             assertThat(rate(input).getValue()).isEqualTo(new BigDecimal(expected));
-            assertThat(rate(input).getValue().scale()).isEqualTo(10);
+            assertThat(rate(input).getValue().scale()).isEqualTo(12);
         }
 
         @Test
@@ -102,10 +102,10 @@ class RateTest {
 
         @ParameterizedTest
         @CsvSource({
-                "1.5,   2,      3.0000000000",
-                "0.5,   0.5,    0.2500000000",
-                "1,     1,      1.0000000000",
-                "1.2345678901,  1.0000000001,  1.2345678902"
+                "1.5,   2,      3.000000000000",
+                "0.5,   0.5,    0.250000000000",
+                "1,     1,      1.000000000000",
+                "1.234567890123,  1.000000000001,  1.234567890124"
         })
         void multipliesRates(String a, String b, String expected) {
             assertThat(rate(a).multiply(rate(b)).getValue()).isEqualTo(new BigDecimal(expected));
@@ -113,12 +113,12 @@ class RateTest {
 
         @ParameterizedTest
         @CsvSource({
-                "1,     3,      0.3333333333",
-                "2,     3,      0.6666666667",
-                "1,     7,      0.1428571429",
-                "10,    4,      2.5000000000",
-                "1,     1,      1.0000000000",
-                "1,     0.5,    2.0000000000"
+                "1,     3,      0.333333333333",
+                "2,     3,      0.666666666667",
+                "1,     7,      0.142857142857",
+                "10,    4,      2.500000000000",
+                "1,     1,      1.000000000000",
+                "1,     0.5,    2.000000000000"
         })
         void dividesRatesRoundingHalfEven(String a, String b, String expected) {
             assertThat(rate(a).divide(rate(b)).getValue()).isEqualTo(new BigDecimal(expected));
@@ -127,19 +127,19 @@ class RateTest {
         @Test
         void divideDoesNotThrowOnNonTerminatingExpansion() {
             Rate result = rate("1").divide(rate("3"));
-            assertThat(result.getValue().scale()).isEqualTo(10);
+            assertThat(result.getValue().scale()).isEqualTo(12);
         }
 
         @Test
         void divideFailsIfResultRoundsToZero() {
-            assertThatThrownBy(() -> rate("0.0000000001").divide(rate("10")))
+            assertThatThrownBy(() -> rate("0.000000000001").divide(rate("10")))
                     .isInstanceOf(InvalidRateException.class)
                     .hasMessageStartingWith("Rate must be greater than zero");
         }
 
         @Test
         void multiplyFailsIfResultRoundsToZero() {
-            assertThatThrownBy(() -> rate("0.0000000001").multiply(rate("0.1")))
+            assertThatThrownBy(() -> rate("0.000000000001").multiply(rate("0.1")))
                     .isInstanceOf(InvalidRateException.class);
         }
 
@@ -181,7 +181,7 @@ class RateTest {
         @ParameterizedTest
         @CsvSource({
                 "100.00,  0.8,           80.00",
-                "10.00,   0.3333333333,  3.33",
+                "10.00,   0.333333333333,  3.33",
                 "0.05,    0.5,           0.02",   // 0.025 -> half-even -> 0.02
                 "0.15,    0.5,           0.08",   // 0.075 -> half-even -> 0.08
                 "0,       1.5,           0.00",
@@ -246,7 +246,7 @@ class RateTest {
 
         @Test
         void toStringShowsValue() {
-            assertThat(rate("1.5")).hasToString("Rate[1.5000000000]");
+            assertThat(rate("1.5")).hasToString("Rate[1.500000000000]");
         }
     }
 }
