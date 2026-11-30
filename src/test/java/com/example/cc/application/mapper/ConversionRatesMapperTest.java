@@ -7,7 +7,7 @@ import com.example.cc.application.model.DatedConversionRates;
 import com.example.cc.domain.exception.ConversionRateNotFoundException;
 import com.example.cc.domain.valueobject.ConversionRates;
 import com.example.cc.domain.valueobject.Currency;
-import com.example.cc.domain.valueobject.Factor;
+import com.example.cc.domain.valueobject.Rate;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -29,12 +29,12 @@ class ConversionRatesMapperTest {
 
     private final ConversionRatesMapper mapper = new ConversionRatesMapper();
 
-    private static Factor factor(String value) {
-        return Factor.of(new BigDecimal(value));
+    private static Rate rate(String value) {
+        return Rate.of(new BigDecimal(value));
     }
 
-    private static ConversionRate rate(Currency from, Currency to, String factor, LocalDate date) {
-        return new ConversionRate(from, to, factor(factor), date);
+    private static ConversionRate rate(Currency from, Currency to, String rate, LocalDate date) {
+        return new ConversionRate(from, to, rate(rate), date);
     }
 
     @Test
@@ -43,8 +43,8 @@ class ConversionRatesMapperTest {
                 rate(EUR, USD, "1.10", DATE),
                 rate(GBP, USD, "1.25", DATE))).conversionRates();
 
-        assertThat(rates.rateFor(EUR, USD)).isEqualTo(factor("1.10"));
-        assertThat(rates.rateFor(GBP, USD)).isEqualTo(factor("1.25"));
+        assertThat(rates.rateFor(EUR, USD)).isEqualTo(rate("1.10"));
+        assertThat(rates.rateFor(GBP, USD)).isEqualTo(rate("1.25"));
     }
 
     @Test
@@ -62,8 +62,8 @@ class ConversionRatesMapperTest {
                 rate(EUR, USD, "1.10", DATE),
                 rate(USD, EUR, "0.90", DATE))).conversionRates();
 
-        assertThat(rates.rateFor(EUR, USD)).isEqualTo(factor("1.10"));
-        assertThat(rates.rateFor(USD, EUR)).isEqualTo(factor("0.90"));
+        assertThat(rates.rateFor(EUR, USD)).isEqualTo(rate("1.10"));
+        assertThat(rates.rateFor(USD, EUR)).isEqualTo(rate("0.90"));
     }
 
     @Test
@@ -130,10 +130,10 @@ class ConversionRatesMapperTest {
     @Test
     void failsOnIncompleteRates() {
         List<ConversionRate> incomplete = List.of(
-                new ConversionRate(null, USD, factor("1.10"), DATE),
-                new ConversionRate(EUR, null, factor("1.10"), DATE),
+                new ConversionRate(null, USD, rate("1.10"), DATE),
+                new ConversionRate(EUR, null, rate("1.10"), DATE),
                 new ConversionRate(EUR, USD, null, DATE),
-                new ConversionRate(EUR, USD, factor("1.10"), null));
+                new ConversionRate(EUR, USD, rate("1.10"), null));
 
         for (ConversionRate rate : incomplete) {
             assertThatThrownBy(() -> mapper.toDatedConversionRates(List.of(rate)))

@@ -9,7 +9,7 @@ import com.example.cc.domain.valueobject.CCOutput;
 import com.example.cc.domain.valueobject.ConversionRates;
 import com.example.cc.domain.valueobject.Currency;
 import com.example.cc.domain.valueobject.CurrencyPair;
-import com.example.cc.domain.valueobject.Factor;
+import com.example.cc.domain.valueobject.Rate;
 import com.example.cc.domain.valueobject.Money;
 import org.junit.jupiter.api.Test;
 
@@ -31,13 +31,13 @@ class CurrencyConverterTest {
     private final CurrencyConverter converter = new CurrencyConverter();
 
     private final ConversionRates rates = new ConversionRates(Map.of(
-            CurrencyPair.of(EUR, USD), factor("1.10"),
-            CurrencyPair.of(USD, EUR), factor("0.90"),
-            CurrencyPair.of(EUR, GBP), factor("0.50")
+            CurrencyPair.of(EUR, USD), rate("1.10"),
+            CurrencyPair.of(USD, EUR), rate("0.90"),
+            CurrencyPair.of(EUR, GBP), rate("0.50")
     ));
 
-    private static Factor factor(String value) {
-        return Factor.of(new BigDecimal(value));
+    private static Rate rate(String value) {
+        return Rate.of(new BigDecimal(value));
     }
 
     private static Money money(String amount) {
@@ -144,7 +144,7 @@ class CurrencyConverterTest {
 
     @Test
     void roundsAmountsConvertedWithNonTerminatingInverseRate() {
-        ConversionRates threeToOne = new ConversionRates(Map.of(CurrencyPair.of(EUR, USD), factor("3")));
+        ConversionRates threeToOne = new ConversionRates(Map.of(CurrencyPair.of(EUR, USD), rate("3")));
 
         CCOutput output = converter.convert(
                 new CCInput(USD, EUR, List.of(money("10.00"), money("20.00"))), threeToOne);
@@ -158,8 +158,8 @@ class CurrencyConverterTest {
     @Test
     void convertsThroughUsdWhenNeitherDirectNorInverseRateExists() {
         ConversionRates viaUsd = new ConversionRates(Map.of(
-                CurrencyPair.of(EUR, USD), factor("1.25"),
-                CurrencyPair.of(USD, CHF), factor("0.80")));
+                CurrencyPair.of(EUR, USD), rate("1.25"),
+                CurrencyPair.of(USD, CHF), rate("0.80")));
 
         // EUR -> USD = 1.25 ; USD -> CHF = 0.80 ; EUR -> CHF = 1.00
         CCOutput output = converter.convert(
@@ -173,8 +173,8 @@ class CurrencyConverterTest {
     @Test
     void convertsThroughUsdUsingInverseLegs() {
         ConversionRates viaUsd = new ConversionRates(Map.of(
-                CurrencyPair.of(EUR, USD), factor("1.25"),
-                CurrencyPair.of(USD, CHF), factor("0.50")));
+                CurrencyPair.of(EUR, USD), rate("1.25"),
+                CurrencyPair.of(USD, CHF), rate("0.50")));
 
         // CHF -> USD = 1/0.50 = 2 ; USD -> EUR = 1/1.25 = 0.8 ; CHF -> EUR = 1.6
         CCOutput output = converter.convert(new CCInput(CHF, EUR, List.of(money("10.00"))), viaUsd);
@@ -184,7 +184,7 @@ class CurrencyConverterTest {
 
     @Test
     void sameConverterWorksWithDifferentRatesOnEachCall() {
-        ConversionRates otherRates = new ConversionRates(Map.of(CurrencyPair.of(EUR, USD), factor("2")));
+        ConversionRates otherRates = new ConversionRates(Map.of(CurrencyPair.of(EUR, USD), rate("2")));
         CCInput input = new CCInput(EUR, USD, List.of(money("10.00")));
 
         assertThat(converter.convert(input, rates).amounts())

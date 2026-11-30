@@ -12,7 +12,7 @@ import com.example.cc.domain.exception.InvalidConversionRequestException;
 import com.example.cc.domain.exception.InvalidCurrencyException;
 import com.example.cc.domain.service.CurrencyConverter;
 import com.example.cc.domain.valueobject.Currency;
-import com.example.cc.domain.valueobject.Factor;
+import com.example.cc.domain.valueobject.Rate;
 import com.example.cc.domain.valueobject.Money;
 import org.junit.jupiter.api.Test;
 
@@ -33,16 +33,16 @@ class CurrencyConverterAppServiceTest {
     private static final Currency EGP = Currency.of("EGP");
     private static final LocalDate LATEST = LocalDate.of(2026, 11, 27);
 
-    private static Factor factor(String value) {
-        return Factor.of(new BigDecimal(value));
+    private static Rate rate(String value) {
+        return Rate.of(new BigDecimal(value));
     }
 
     private static Money money(String amount) {
         return Money.of(new BigDecimal(amount));
     }
 
-    private static ConversionRate rate(Currency from, Currency to, String factor, LocalDate date) {
-        return new ConversionRate(from, to, factor(factor), date);
+    private static ConversionRate rate(Currency from, Currency to, String rate, LocalDate date) {
+        return new ConversionRate(from, to, rate(rate), date);
     }
 
     /** Fake repository that returns a fixed list of rates and counts how many times it is queried. */

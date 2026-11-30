@@ -7,7 +7,7 @@ import com.example.cc.domain.exception.InvalidCurrencyException;
 import com.example.cc.domain.valueobject.CCInput;
 import com.example.cc.domain.valueobject.CCOutput;
 import com.example.cc.domain.valueobject.ConversionRates;
-import com.example.cc.domain.valueobject.Factor;
+import com.example.cc.domain.valueobject.Rate;
 import com.example.cc.domain.valueobject.Money;
 
 import java.util.LinkedHashMap;
@@ -47,14 +47,14 @@ public class CurrencyConverter {
       throw new InvalidConversionRatesException("Conversion rates must not be null");
     }
 
-    Factor factor = conversionRates.rateFor(ccInput.from(), ccInput.to());
+    Rate rate = conversionRates.rateFor(ccInput.from(), ccInput.to());
 
     Map<Money, Money> converted = new LinkedHashMap<>();
     for (Money amount : ccInput.amounts()) {
       if (amount == null) {
         throw new InvalidConversionRequestException("Amounts must not contain null elements");
       }
-      converted.put(amount, Factor.multiply(amount, factor));
+      converted.put(amount, Rate.multiply(amount, rate));
     }
     return new CCOutput(ccInput.from(), ccInput.to(), converted);
   }

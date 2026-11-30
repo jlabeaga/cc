@@ -5,7 +5,7 @@ It will receive a From currency a To currency and a list of amounts to be conver
 The result will be a map of pairs (from, to) containing the converted (to) values for
 each source (from).
 
-The conversion factors (rates) will be saved in a conversion_rates table:
+The conversion rates will be saved in a conversion_rates table:
 | from | to | rate | rate_date |
 There are about 180 different currencies in the world nowadays. A table containing all the conversion
 rates for all the possible combinations would have 180 * 180 = 32.400 records per rate_date.

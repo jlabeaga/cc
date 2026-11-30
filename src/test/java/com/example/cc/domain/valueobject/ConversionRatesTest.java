@@ -21,15 +21,15 @@ class ConversionRatesTest {
     private static final Currency JPY = Currency.of("JPY");
     private static final Currency CHF = Currency.of("CHF");
 
-    private static Factor factor(String value) {
-        return Factor.of(new BigDecimal(value));
+    private static Rate rate(String value) {
+        return Rate.of(new BigDecimal(value));
     }
 
     private static CurrencyPair pair(Currency from, Currency to) {
         return CurrencyPair.of(from, to);
     }
 
-    private static ConversionRates rates(Map<CurrencyPair, Factor> map) {
+    private static ConversionRates rates(Map<CurrencyPair, Rate> map) {
         return new ConversionRates(map);
     }
 
@@ -38,34 +38,34 @@ class ConversionRatesTest {
 
         @Test
         void returnsDirectRate() {
-            ConversionRates rates = rates(Map.of(pair(EUR, USD), factor("1.10")));
+            ConversionRates rates = rates(Map.of(pair(EUR, USD), rate("1.10")));
 
-            assertThat(rates.rateFor(EUR, USD)).isEqualTo(factor("1.10"));
+            assertThat(rates.rateFor(EUR, USD)).isEqualTo(rate("1.10"));
         }
 
         @Test
         void directRateTakesPrecedenceOverInverse() {
             ConversionRates rates = rates(Map.of(
-                    pair(EUR, USD), factor("1.10"),
-                    pair(USD, EUR), factor("0.95")));   // not exactly 1 / 1.10
+                    pair(EUR, USD), rate("1.10"),
+                    pair(USD, EUR), rate("0.95")));   // not exactly 1 / 1.10
 
-            assertThat(rates.rateFor(USD, EUR)).isEqualTo(factor("0.95"));
-            assertThat(rates.rateFor(EUR, USD)).isEqualTo(factor("1.10"));
+            assertThat(rates.rateFor(USD, EUR)).isEqualTo(rate("0.95"));
+            assertThat(rates.rateFor(EUR, USD)).isEqualTo(rate("1.10"));
         }
 
         @Test
         void directRateTakesPrecedenceOverUsdRoute() {
             ConversionRates rates = rates(Map.of(
-                    pair(EUR, GBP), factor("0.90"),
-                    pair(EUR, USD), factor("1.25"),
-                    pair(USD, GBP), factor("0.80")));   // route would give 1.00
+                    pair(EUR, GBP), rate("0.90"),
+                    pair(EUR, USD), rate("1.25"),
+                    pair(USD, GBP), rate("0.80")));   // route would give 1.00
 
-            assertThat(rates.rateFor(EUR, GBP)).isEqualTo(factor("0.90"));
+            assertThat(rates.rateFor(EUR, GBP)).isEqualTo(rate("0.90"));
         }
 
         @Test
         void sameCurrencyIsOne() {
-            assertThat(rates(Map.of()).rateFor(EUR, EUR)).isEqualTo(Factor.ONE);
+            assertThat(rates(Map.of()).rateFor(EUR, EUR)).isEqualTo(Rate.ONE);
         }
     }
 
@@ -74,23 +74,23 @@ class ConversionRatesTest {
 
         @Test
         void usesInverseOfOppositeRate() {
-            ConversionRates rates = rates(Map.of(pair(EUR, USD), factor("1.25")));
+            ConversionRates rates = rates(Map.of(pair(EUR, USD), rate("1.25")));
 
-            assertThat(rates.rateFor(USD, EUR)).isEqualTo(factor("0.8"));
+            assertThat(rates.rateFor(USD, EUR)).isEqualTo(rate("0.8"));
         }
 
         @Test
-        void inverseIsRoundedToFactorScale() {
-            ConversionRates rates = rates(Map.of(pair(EUR, USD), factor("3")));
+        void inverseIsRoundedToRateScale() {
+            ConversionRates rates = rates(Map.of(pair(EUR, USD), rate("3")));
 
-            assertThat(rates.rateFor(USD, EUR)).isEqualTo(factor("0.3333333333"));
+            assertThat(rates.rateFor(USD, EUR)).isEqualTo(rate("0.3333333333"));
         }
 
         @Test
         void inverseWorksForNonUsdPairs() {
-            ConversionRates rates = rates(Map.of(pair(EUR, GBP), factor("0.5")));
+            ConversionRates rates = rates(Map.of(pair(EUR, GBP), rate("0.5")));
 
-            assertThat(rates.rateFor(GBP, EUR)).isEqualTo(factor("2"));
+            assertThat(rates.rateFor(GBP, EUR)).isEqualTo(rate("2"));
         }
     }
 
@@ -100,37 +100,37 @@ class ConversionRatesTest {
         @Test
         void combinesTwoDirectLegs() {
             ConversionRates rates = rates(Map.of(
-                    pair(EUR, USD), factor("1.25"),
-                    pair(USD, JPY), factor("100")));
+                    pair(EUR, USD), rate("1.25"),
+                    pair(USD, JPY), rate("100")));
 
-            assertThat(rates.rateFor(EUR, JPY)).isEqualTo(factor("125"));
+            assertThat(rates.rateFor(EUR, JPY)).isEqualTo(rate("125"));
         }
 
         @Test
         void combinesTwoInverseLegs() {
             ConversionRates rates = rates(Map.of(
-                    pair(EUR, USD), factor("1.25"),
-                    pair(USD, JPY), factor("100")));
+                    pair(EUR, USD), rate("1.25"),
+                    pair(USD, JPY), rate("100")));
 
             // JPY -> USD = 1/100 = 0.01 ; USD -> EUR = 1/1.25 = 0.8
-            assertThat(rates.rateFor(JPY, EUR)).isEqualTo(factor("0.008"));
+            assertThat(rates.rateFor(JPY, EUR)).isEqualTo(rate("0.008"));
         }
 
         @Test
         void combinesDirectAndInverseLegs() {
             ConversionRates rates = rates(Map.of(
-                    pair(GBP, USD), factor("1.60"),
-                    pair(EUR, USD), factor("1.25")));
+                    pair(GBP, USD), rate("1.60"),
+                    pair(EUR, USD), rate("1.25")));
 
             // GBP -> USD = 1.60 (direct) ; USD -> EUR = 1/1.25 = 0.8 (inverse)
-            assertThat(rates.rateFor(GBP, EUR)).isEqualTo(factor("1.28"));
+            assertThat(rates.rateFor(GBP, EUR)).isEqualTo(rate("1.28"));
             // EUR -> USD = 1.25 (direct) ; USD -> GBP = 1/1.60 = 0.625 (inverse)
-            assertThat(rates.rateFor(EUR, GBP)).isEqualTo(factor("0.78125"));
+            assertThat(rates.rateFor(EUR, GBP)).isEqualTo(rate("0.78125"));
         }
 
         @Test
         void failsIfFirstLegIsMissing() {
-            ConversionRates rates = rates(Map.of(pair(USD, JPY), factor("100")));
+            ConversionRates rates = rates(Map.of(pair(USD, JPY), rate("100")));
 
             assertThatThrownBy(() -> rates.rateFor(EUR, JPY))
                     .isInstanceOf(ConversionRateNotFoundException.class)
@@ -139,7 +139,7 @@ class ConversionRatesTest {
 
         @Test
         void failsIfSecondLegIsMissing() {
-            ConversionRates rates = rates(Map.of(pair(EUR, USD), factor("1.25")));
+            ConversionRates rates = rates(Map.of(pair(EUR, USD), rate("1.25")));
 
             assertThatThrownBy(() -> rates.rateFor(EUR, JPY))
                     .isInstanceOf(ConversionRateNotFoundException.class)
@@ -152,7 +152,7 @@ class ConversionRatesTest {
 
         @Test
         void failsWhenNothingConnectsThePair() {
-            ConversionRates rates = rates(Map.of(pair(EUR, GBP), factor("0.5")));
+            ConversionRates rates = rates(Map.of(pair(EUR, GBP), rate("0.5")));
 
             assertThatThrownBy(() -> rates.rateFor(CHF, JPY))
                     .isInstanceOf(ConversionRateNotFoundException.class)
@@ -168,7 +168,7 @@ class ConversionRatesTest {
 
         @Test
         void failsWhenUsdIsEndpointAndNoDirectOrInverseRateExists() {
-            ConversionRates rates = rates(Map.of(pair(EUR, GBP), factor("0.5")));
+            ConversionRates rates = rates(Map.of(pair(EUR, GBP), rate("0.5")));
 
             assertThatThrownBy(() -> rates.rateFor(USD, EUR))
                     .isInstanceOf(ConversionRateNotFoundException.class);
@@ -182,13 +182,13 @@ class ConversionRatesTest {
 
         @Test
         void isNotAffectedByLaterChangesToSourceMap() {
-            Map<CurrencyPair, Factor> source = new HashMap<>();
-            source.put(pair(EUR, USD), factor("1.10"));
+            Map<CurrencyPair, Rate> source = new HashMap<>();
+            source.put(pair(EUR, USD), rate("1.10"));
             ConversionRates rates = rates(source);
 
             source.clear();
 
-            assertThat(rates.rateFor(EUR, USD)).isEqualTo(factor("1.10"));
+            assertThat(rates.rateFor(EUR, USD)).isEqualTo(rate("1.10"));
         }
 
         @Test
@@ -199,19 +199,19 @@ class ConversionRatesTest {
         }
 
         @Test
-        void rejectsNullFactor() {
-            Map<CurrencyPair, Factor> withNullFactor = new HashMap<>();
-            withNullFactor.put(pair(EUR, USD), null);
+        void rejectsNullRate() {
+            Map<CurrencyPair, Rate> withNullRate = new HashMap<>();
+            withNullRate.put(pair(EUR, USD), null);
 
-            assertThatThrownBy(() -> new ConversionRates(withNullFactor))
+            assertThatThrownBy(() -> new ConversionRates(withNullRate))
                     .isInstanceOf(InvalidConversionRatesException.class)
                     .hasMessageStartingWith("Conversion rate for ");
         }
 
         @Test
         void rejectsNullPair() {
-            Map<CurrencyPair, Factor> withNullPair = new HashMap<>();
-            withNullPair.put(null, factor("1.10"));
+            Map<CurrencyPair, Rate> withNullPair = new HashMap<>();
+            withNullPair.put(null, rate("1.10"));
 
             assertThatThrownBy(() -> new ConversionRates(withNullPair))
                     .isInstanceOf(InvalidConversionRatesException.class)

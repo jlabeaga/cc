@@ -12,7 +12,7 @@ import com.example.cc.domain.exception.ConversionRateNotFoundException;
 import com.example.cc.domain.exception.InvalidCurrencyException;
 import com.example.cc.domain.service.CurrencyConverter;
 import com.example.cc.domain.valueobject.Currency;
-import com.example.cc.domain.valueobject.Factor;
+import com.example.cc.domain.valueobject.Rate;
 import com.example.cc.domain.valueobject.Money;
 import org.junit.jupiter.api.Test;
 
@@ -43,8 +43,8 @@ class CurrencyConverterHistoricAppServiceTest {
     private static final LocalDate WEDNESDAY = LocalDate.of(2026, 11, 25);
     private static final LocalDate FRIDAY = LocalDate.of(2026, 11, 27);
 
-    private static Factor factor(String value) {
-        return Factor.of(new BigDecimal(value));
+    private static Rate rate(String value) {
+        return Rate.of(new BigDecimal(value));
     }
 
     private static Money money(String amount) {
@@ -65,7 +65,7 @@ class CurrencyConverterHistoricAppServiceTest {
 
         FakeHistoricRepository with(LocalDate date, Currency from, Currency to, String rate) {
             ratesByDate.computeIfAbsent(date, d -> new ArrayList<>())
-                    .add(new ConversionRate(from, to, factor(rate), date));
+                    .add(new ConversionRate(from, to, rate(rate), date));
             return this;
         }
 
@@ -203,7 +203,7 @@ class CurrencyConverterHistoricAppServiceTest {
     @Test
     void failsWhenTheRepositoryReturnsRatesOfAnotherDate() {
         CurrencyConverterHistoricAppService service = serviceWith(mondayAndFridayRates().returningForEveryDate(
-                List.of(new ConversionRate(EUR, USD, factor("1.10"), MONDAY))));
+                List.of(new ConversionRate(EUR, USD, rate("1.10"), MONDAY))));
 
         assertThatThrownBy(() -> service.convert(
                 new ConvertCurrencyHistoricCommand(EUR, USD, List.of(money("1")), FRIDAY)))
@@ -214,8 +214,8 @@ class CurrencyConverterHistoricAppServiceTest {
     @Test
     void failsWhenTheRepositoryReturnsRatesOfDifferentDates() {
         CurrencyConverterHistoricAppService service = serviceWith(mondayAndFridayRates().returningForEveryDate(
-                List.of(new ConversionRate(EUR, USD, factor("1.20"), FRIDAY),
-                        new ConversionRate(EUR, GBP, factor("0.80"), MONDAY))));
+                List.of(new ConversionRate(EUR, USD, rate("1.20"), FRIDAY),
+                        new ConversionRate(EUR, GBP, rate("0.80"), MONDAY))));
 
         assertThatThrownBy(() -> service.convert(
                 new ConvertCurrencyHistoricCommand(EUR, USD, List.of(money("1")), FRIDAY)))

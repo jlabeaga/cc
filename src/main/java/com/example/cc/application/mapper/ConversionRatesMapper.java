@@ -6,7 +6,7 @@ import com.example.cc.application.model.ConversionRate;
 import com.example.cc.application.model.DatedConversionRates;
 import com.example.cc.domain.valueobject.ConversionRates;
 import com.example.cc.domain.valueobject.CurrencyPair;
-import com.example.cc.domain.valueobject.Factor;
+import com.example.cc.domain.valueobject.Rate;
 
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -29,7 +29,7 @@ public class ConversionRatesMapper {
     }
 
     LocalDate rateDate = null;
-    Map<CurrencyPair, Factor> ratesMap = new HashMap<>();
+    Map<CurrencyPair, Rate> ratesMap = new HashMap<>();
     for (ConversionRate rate : rates) {
       checkComplete(rate);
       if (rateDate == null) {
