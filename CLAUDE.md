@@ -31,6 +31,11 @@ with the same columns (`from_currency`, `to_currency`, `rate NUMERIC(22,12)`, `r
 | `conversion_rates` | only the rates of the latest rate_date (about 312 rows) | (from_currency, to_currency) | `GET /api/cc` through `ConversionRatesRepository` |
 | `conversion_rates_historic` | all the present and past rates, one set per rate_date | (rate_date, from_currency, to_currency) | `GET /api/cc/historic` through `ConversionRatesHistoricRepository` |
 
+Both tables live in the `cc` schema of the `quotes` PostgreSQL database (`localhost:5432`, user/password `quotes`).
+The public schema of that database belongs to other applications. The schema is selected in `application.properties`
+(`spring.datasource.hikari.schema`, `spring.flyway.schemas` and `hibernate.default_schema`), and Flyway creates it
+and keeps its `flyway_schema_history` table there.
+
 Each table has its own JPA entity, Spring Data repository and output adapter in `adapter/out/persistence`
 (`ConversionRatesJpaAdapter` and `ConversionRatesHistoricJpaAdapter`). The schema is managed by the Flyway
 migrations in `src/main/resources/db/migration` (never edit an applied migration, add a new one).

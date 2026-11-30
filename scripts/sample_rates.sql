@@ -6,16 +6,16 @@
 -- only to have history to query.
 -- For each date: the 12 x 12 cross rates of USD, EUR, GBP, CHF, JPY, HKD, CAD, CNY, AUD, BRL, RUB, MXN
 -- plus the rate of every other currency to USD (291 rows per date).
--- conversion_rates gets the latest date only, conversion_rates_historic gets all the dates.
+-- cc.conversion_rates gets the latest date only, cc.conversion_rates_historic gets all the dates.
 -- The script can be run several times: it replaces the data of these dates.
 
 BEGIN;
 
-DELETE FROM conversion_rates;
-DELETE FROM conversion_rates_historic
+DELETE FROM cc.conversion_rates;
+DELETE FROM cc.conversion_rates_historic
 WHERE rate_date IN (DATE '2026-09-01', DATE '2026-10-01', DATE '2026-11-01', DATE '2026-12-01');
 
-INSERT INTO conversion_rates_historic (from_currency, to_currency, rate, rate_date) VALUES
+INSERT INTO cc.conversion_rates_historic (from_currency, to_currency, rate, rate_date) VALUES
   ('USD', 'USD', 1.000000000000, DATE '2026-09-01'),
   ('USD', 'EUR', 0.969261603271, DATE '2026-09-01'),
   ('USD', 'GBP', 0.721662480433, DATE '2026-09-01'),
@@ -1181,7 +1181,7 @@ INSERT INTO conversion_rates_historic (from_currency, to_currency, rate, rate_da
   ('ZWG', 'USD', 0.037906643518, DATE '2026-12-01'),
   ('ZWL', 'USD', 0.037906643518, DATE '2026-12-01');
 
-INSERT INTO conversion_rates (from_currency, to_currency, rate, rate_date) VALUES
+INSERT INTO cc.conversion_rates (from_currency, to_currency, rate, rate_date) VALUES
   ('USD', 'USD', 1.000000000000, DATE '2026-12-01'),
   ('USD', 'EUR', 0.914315000000, DATE '2026-12-01'),
   ('USD', 'GBP', 0.763443000000, DATE '2026-12-01'),
