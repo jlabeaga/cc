@@ -1,0 +1,182 @@
+openapi: 3.0.3
+info:
+  title: Currency converter API
+  description: >
+    Converts lists of money amounts from one currency to another using the stored conversion rates.
+    /api/cc uses the latest rates, /api/cc/historic the rates in force on a given date.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8081
+paths:
+  /api/cc:
+    get:
+      operationId: convert
+      summary: Converts amounts using the latest conversion rates
+      parameters:
+        - $ref: '#/components/parameters/from'
+        - $ref: '#/components/parameters/to'
+        - $ref: '#/components/parameters/amounts'
+      responses:
+        '200':
+          description: The converted amounts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrencyConverterResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/cc/historic:
+    get:
+      operationId: convertHistoric
+      summary: Converts amounts using the conversion rates in force on a given date
+      description: >
+        The rates used are the ones of the latest date not after conversionRequestDate.
+        That date is returned in conversionRateEffectiveDate.
+      parameters:
+        - $ref: '#/components/parameters/from'
+        - $ref: '#/components/parameters/to'
+        - $ref: '#/components/parameters/amounts'
+        - name: conversionRequestDate
+          in: query
+          description: Date of the conversion. Defaults to today. It must not be in the future.
+          required: false
+          schema:
+            type: string
+            format: date
+            example: '2026-03-06'
+      responses:
+        '200':
+          description: The converted amounts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrencyConverterHistoricResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+components:
+  parameters:
+    from:
+      name: from
+      in: query
+      description: ISO 4217 code of the source currency
+      required: true
+      schema:
+        type: string
+        minLength: 3
+        maxLength: 3
+        example: EUR
+    to:
+      name: to
+      in: query
+      description: ISO 4217 code of the target currency
+      required: true
+      schema:
+        type: string
+        minLength: 3
+        maxLength: 3
+        example: USD
+    amounts:
+      name: amounts
+      in: query
+      description: Amounts to convert, in the source currency. Repeat the parameter or separate them with commas.
+      required: true
+      style: form
+      explode: true
+      schema:
+        type: array
+        items:
+          type: number
+          format: decimal
+        example: [10.00, 25.50]
+  schemas:
+    CurrencyConverterResponse:
+      type: object
+      required: [from, to, amounts, conversionRateEffectiveDate]
+      properties:
+        from:
+          type: string
+          example: EUR
+        to:
+          type: string
+          example: USD
+        amounts:
+          $ref: '#/components/schemas/ConvertedAmounts'
+        conversionRateEffectiveDate:
+          type: string
+          format: date
+          description: Date of the conversion rates used
+          example: '2026-03-06'
+    CurrencyConverterHistoricResponse:
+      type: object
+      required: [from, to, amounts, conversionRateEffectiveDate]
+      properties:
+        from:
+          type: string
+          example: EUR
+        to:
+          type: string
+          example: USD
+        amounts:
+          $ref: '#/components/schemas/ConvertedAmounts'
+        conversionRateEffectiveDate:
+          type: string
+          format: date
+          description: Date of the conversion rates used, not after the requested date
+          example: '2026-03-02'
+    ConvertedAmounts:
+      type: object
+      description: Converted amount (value) of each source amount (key), both with two decimals
+      additionalProperties:
+        type: number
+        format: decimal
+      example:
+        '10.00': 11.00
+        '25.50': 28.05
+    Problem:
+      type: object
+      description: RFC 9457 problem details
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+          example: Invalid conversion request
+        status:
+          type: integer
+          example: 400
+        detail:
+          type: string
+          example: "Invalid ISO 4217 currency code: 'XXY'"
+        instance:
+          type: string
+          example: /api/cc
+  responses:
+    BadRequest:
+      description: >
+        The request is invalid: unknown currency, missing or malformed amount,
+        malformed date or date in the future
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: There are no conversion rates for the request (no rates on or before the date, or no rate for the currency pair)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalServerError:
+      description: The stored conversion rates are inconsistent
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
